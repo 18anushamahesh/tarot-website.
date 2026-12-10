@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Share Your Experience – Anusha Mahesh Tarot</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body><canvas id="stars"></canvas>
+<main class="form panel" style="padding:2.5rem 1.8rem"><h2>Share Your Experience</h2><span class="orn"></span>
+<div id="thanks" hidden class="msg"><h2>Thank You for Sharing Your Experience!</h2><p>Your feedback has been successfully submitted. I truly appreciate you taking the time to share your experience.</p><a class="btn gold" href="index.html" style="margin-top:1.5rem">Back to Home</a></div>
+<form id="f" novalidate><p class="msg">Your experience matters to us. If you have had a tarot reading session with Anusha, we would love to hear about your experience.</p>
+<label for="name">NAME</label><input type="text" id="name" maxlength="60" placeholder="Enter your name (optional)" autocomplete="name">
+<div class="chk"><input type="checkbox" id="anon"><span><label for="anon" style="all:unset;cursor:pointer">Submit my feedback anonymously</label></span></div>
+<label for="text">YOUR EXPERIENCE *</label><textarea id="text" rows="6" maxlength="2000" placeholder="Share your experience with your tarot reading session..."></textarea>
+<label>STAR RATING (optional)</label><div class="rate"><input type=radio name=rating id=s5 value=5><label for=s5 title='5 stars'>★</label>
+<input type=radio name=rating id=s4 value=4><label for=s4 title='4 stars'>★</label>
+<input type=radio name=rating id=s3 value=3><label for=s3 title='3 stars'>★</label>
+<input type=radio name=rating id=s2 value=2><label for=s2 title='2 stars'>★</label>
+<input type=radio name=rating id=s1 value=1><label for=s1 title='1 stars'>★</label></div>
+<div class="chk"><input type="checkbox" id="consent"><span><label for="consent" style="all:unset;cursor:pointer">I give permission for my feedback to be displayed publicly on Anusha's website. *</label></span></div>
+<p class="err" id="err" role="alert"></p><button class="btn gold" id="go" style="width:100%">Submit My Experience</button></form>
+<a class="back" href="index.html">← Back to website</a></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="js/supabase.js"></script><script src="js/feedback.js"></script></body></html>
