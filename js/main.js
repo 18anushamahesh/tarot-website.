@@ -8,17 +8,17 @@ $('#modal').onclick=e=>{if(e.target.id==='modal'||e.target.classList.contains('x
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('open')});
 document.querySelectorAll('[data-wa]').forEach(a=>a.href=WA[a.dataset.wa]);
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
-// artwork
-document.querySelectorAll('[data-wheel]').forEach(e=>e.innerHTML=wheelSVG());
-document.querySelectorAll('[data-art]').forEach(e=>e.innerHTML=cardArt(e.dataset.art));
-document.querySelectorAll('[data-cards]').forEach(b=>b.dataset.cards.split(',').forEach(k=>b.append(mk(k,'meaning'))));
-const gal=$('#gal');Object.keys(CARDS).forEach(k=>gal.append(mk(k,'meaning')));
-document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>gal.scrollBy({left:+b.dataset.scroll*gal.clientWidth*.8,behavior:'smooth'}));
-// draw a card
+// cards: hero (flip to meaning) and draw-a-card
+const img=(d)=>`<img src="${d[4]}" alt="${d[0]} tarot card" loading="lazy">`;
+document.querySelectorAll('[data-cards]').forEach(box=>box.dataset.cards.split(',').forEach(k=>{const d=CARDS[k],e=document.createElement('div');e.className='card';e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',d[0]+'. Select to see its meaning.');
+  e.innerHTML=`<div class="in"><div class="face">${img(d)}</div><div class="face b mean"><em>${d[1]}</em><h4>${d[0]}</h4><p>${d[2]}</p></div></div>`;
+  const go=()=>e.classList.toggle('flip');e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}};box.append(e)}));
+const BACK='<svg viewBox="0 0 200 340" aria-hidden="true"><rect x="3" y="3" width="194" height="334" rx="10" fill="#0a1330" stroke="#d4af37" stroke-width="3"/><rect x="14" y="14" width="172" height="312" fill="#0e1a45" stroke="#d4af37" stroke-width=".8"/><circle cx="100" cy="170" r="64" fill="none" stroke="#d4af37"/><circle cx="100" cy="170" r="44" fill="none" stroke="#d4af37" stroke-width=".8"/>'+[...Array(16).keys()].map(i=>{const a=i*Math.PI/8,C=Math.cos(a),S=Math.sin(a);return `<line x1="${100+22*C}" y1="${170+22*S}" x2="${100+(i%2?40:52)*C}" y2="${170+(i%2?40:52)*S}" stroke="#d4af37"/>`}).join('')+'<circle cx="100" cy="170" r="16" fill="#d4af37"/></svg>';
 function deal(){const deck=$('#deck'),res=$('#result');deck.innerHTML='';deck.classList.remove('picked');res.hidden=true;
-  Object.keys(CARDS).sort(()=>Math.random()-.5).slice(0,7).forEach((k,i)=>{const e=mk(k,'draw',el=>{if(deck.classList.contains('picked'))return;deck.classList.add('picked');el.classList.add('flip','chosen');
-    const d=CARDS[k];$('#rn').textContent=d[0];$('#rm').textContent=d[2];$('#rr').textContent='“'+d[3]+'”';setTimeout(()=>{res.hidden=false;res.scrollIntoView({behavior:'smooth',block:'nearest'})},700)});
-    e.style.setProperty('--i',i-3);deck.append(e)})}
+  Object.keys(CARDS).sort(()=>Math.random()-.5).slice(0,3).forEach((k,i)=>{const d=CARDS[k],e=document.createElement('div');e.className='card';e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label','Face-down tarot card. Select to reveal.');e.style.setProperty('--i',i-1);
+    e.innerHTML=`<div class="in"><div class="face">${BACK}</div><div class="face b">${img(d)}</div></div>`;
+    const go=()=>{if(deck.classList.contains('picked'))return;deck.classList.add('picked');e.classList.add('flip','chosen');$('#rn').textContent=d[0];$('#rm').textContent=d[2];$('#rr').textContent='“'+d[3]+'”';setTimeout(()=>{res.hidden=false;res.scrollIntoView({behavior:'smooth',block:'nearest'})},700)};
+    e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}};deck.append(e)})}
 $('#again').onclick=deal;deal();
 // testimonial preview (latest 3 approved)
 const box=$('#tgrid'),EMPTY='Your experience matters. Be the first to share your tarot reading experience.';
