@@ -3,7 +3,7 @@ $('#burger').onclick=()=>$('#menu').classList.toggle('open');
 document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>$('#menu').classList.remove('open')));
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 // WhatsApp: India + USA numbers (pre-filled message from js/supabase.js)
-const wa=n=>`https://wa.me/${n}?text=${WA_MSG}`,WL={in:wa('919663376333'),us:wa('15854153851')};
+const MSG=(typeof WA_MSG!=='undefined')?WA_MSG:encodeURIComponent('Hello Anusha! I am interested in booking a tarot reading session. Could you please share the available timings and details?'),wa=n=>`https://wa.me/${n}?text=${MSG}`,WL={in:wa('919663376333'),us:wa('15854153851')};
 document.querySelectorAll('[data-wa]').forEach(a=>a.href=WL[a.dataset.wa]);
 const md=$('#modal');$('#bookbtn').onclick=()=>{md.classList.add('open');md.querySelector('a').focus()};md.onclick=e=>{if(e.target===md||e.target.classList.contains('x'))md.classList.remove('open')};
 // deck (grid order of the supplied card sheets is irrelevant; 22 Major + 56 Minor = 78)
