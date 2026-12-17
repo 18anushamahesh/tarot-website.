@@ -1,15 +1,11 @@
 const $=s=>document.querySelector(s);
-// gold particles
-(()=>{const c=$('#stars'),x=c.getContext('2d');let S=[];const r=()=>{c.width=innerWidth;c.height=innerHeight;S=Array.from({length:Math.min(70,innerWidth/14)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2+.6,p:Math.random()*6,v:Math.random()*.25+.05}))};r();addEventListener('resize',r);
-const d=t=>{x.clearRect(0,0,c.width,c.height);S.forEach(s=>{x.globalAlpha=.25+.55*Math.abs(Math.sin(t/1800+s.p));x.fillStyle='#d9b45c';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill();s.y-=s.v;if(s.y<-5){s.y=c.height+5;s.x=Math.random()*c.width}});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(d)};requestAnimationFrame(d)})();
 $('#burger').onclick=()=>$('#menu').classList.toggle('open');
 document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>$('#menu').classList.remove('open')));
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
-// WhatsApp (numbers/URLs from js/supabase.js; two different messages)
-const M1=decodeURIComponent(WA_MSG),M2='Hello Anusha! I would like to connect with you about a tarot reading. Could you please let me know how it works?';
-const wa=(n,m)=>`https://wa.me/${n}?text=${encodeURIComponent(m)}`;
-const WL={'book-us':wa('15854153851',M1),'chat-us':wa('15854153851',M2),'book-in':wa('919663376333',M1),'chat-in':wa('919663376333',M2)};
+// WhatsApp: India + USA numbers (pre-filled message from js/supabase.js)
+const wa=n=>`https://wa.me/${n}?text=${WA_MSG}`,WL={in:wa('919663376333'),us:wa('15854153851')};
 document.querySelectorAll('[data-wa]').forEach(a=>a.href=WL[a.dataset.wa]);
+const md=$('#modal');$('#bookbtn').onclick=()=>{md.classList.add('open');md.querySelector('a').focus()};md.onclick=e=>{if(e.target===md||e.target.classList.contains('x'))md.classList.remove('open')};
 // deck (grid order of the supplied card sheets is irrelevant; 22 Major + 56 Minor = 78)
 const NAMES="The Fool|The Magician|The High Priestess|The Empress|The Emperor|The Hierophant|The Lovers|The Chariot|Strength|The Hermit|Wheel of Fortune|Justice|The Hanged Man|Death|Temperance|The Devil|The Tower|The Star|The Moon|The Sun|Judgement|The World".split('|');
 ['Wands','Cups','Swords','Pentacles'].forEach(s=>['Ace','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Page','Knight','Queen','King'].forEach(r=>NAMES.push(`${r} of ${s}`)));
@@ -23,18 +19,21 @@ const ST={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},se
 // shuffled mapping: slot -> card (new each visit)
 let order=JSON.parse(ST.get('order')||'null');if(!order||order.length!==78){order=NAMES.map((_,i)=>i).sort(()=>Math.random()-.5);ST.set('order',JSON.stringify(order))}
 const fan=$('#fan');
-function layout(){const W=fan.clientWidth||900,k=Math.min(1,Math.max(.42,W/900)),cw=Math.round(44*Math.max(k,.72)),ch=Math.round(cw*1.72),Rs=[300,380,460].map(r=>r*k),cn=[20,26,32],sp=58,P=Rs[2]+24;fan.innerHTML='';let n=0;
-  Rs.forEach((R,ri)=>{for(let i=0;i<cn[ri];i++,n++){const a=-sp+2*sp*i/(cn[ri]-1),b=document.createElement('button'),s=n;b.className='mc';b.type='button';b.dataset.slot=s;b.setAttribute('aria-label',`Face-down tarot card ${s+1} of 78. Select to draw.`);b.style.cssText=`top:${P}px;width:${cw}px;height:${ch}px;margin-left:${-cw/2}px;--a:${a}deg;--R:${R}px;animation-delay:${(s%13)*.4}s`;b.onclick=()=>pick(s);fan.append(b)}});
+function cardEl(s,css){const b=document.createElement('button');b.className='mc';b.type='button';b.dataset.slot=s;b.setAttribute('aria-label',`Face-down tarot card ${s+1} of 78. Select to draw.`);if(css)b.style.cssText=css;b.onclick=()=>pick(s);return b}
+function layout(){const W=fan.clientWidth||900;fan.innerHTML='';fan.classList.remove('grid');fan.style.height='';
+  if(W<640){fan.classList.add('grid');for(let s=0;s<78;s++)fan.append(cardEl(s));mark();return}
+  const k=Math.min(1,W/1000),cw=Math.round(40*k),ch=Math.round(cw*1.72),Rs=[260,340,420,500].map(r=>r*k),cn=[12,16,22,28],sp=70,P=Rs[3]+24;let n=0;
+  Rs.forEach((R,ri)=>{for(let i=0;i<cn[ri];i++,n++){const a=-sp+2*sp*i/(cn[ri]-1);fan.append(cardEl(n,`top:${P}px;width:${cw}px;height:${ch}px;margin-left:${-cw/2}px;--a:${a}deg;--R:${R}px;animation-delay:${(n%13)*.4}s`))}});
   fan.style.height=(P-Rs[0]*Math.cos(sp*Math.PI/180)+ch+16)+'px';mark()}
 function mark(){const d=JSON.parse(ST.get('drawn')||'null');if(!d)return;fan.classList.add('done');const b=fan.querySelector(`[data-slot="${d.slot}"]`);if(b){b.classList.add('drawn');b.setAttribute('aria-label','Your drawn card. Select to view it again.')}
   const nm=NAMES[order[d.slot]];$('#drawmsg').innerHTML=`You drew <b>${nm}</b>. <button type="button" id="again">View your card</button>`;$('#again').onclick=()=>show(order[d.slot])}
 function pick(s){const d=JSON.parse(ST.get('drawn')||'null');if(d)return show(order[d.slot]);ST.set('drawn',JSON.stringify({slot:s}));mark();show(order[s])}
 const rv=$('#reveal'),big=$('#big');
 function show(i){const n=NAMES[i];$('#rimg').src=src(n);$('#rimg').alt=n+' tarot card';$('#rname').textContent=n;$('#rkey').textContent=keyOf(n);big.classList.remove('flip');rv.classList.add('open');setTimeout(()=>big.classList.add('flip'),650);$('#rclose').focus()}
-const close=()=>rv.classList.remove('open');$('#rclose').onclick=close;$('#rbook').onclick=close;rv.onclick=e=>{if(e.target===rv||e.target.classList.contains('stage'))close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const close=()=>rv.classList.remove('open');$('#rclose').onclick=close;rv.onclick=e=>{if(e.target===rv||e.target.classList.contains('stage'))close()};addEventListener('keydown',e=>{if(e.key==='Escape'){close();md.classList.remove('open')}});
 // half-moon introduction
 const cres=$('#cres'),CR=['The Fool','The Magician','The High Priestess','The Star','The Moon','The Sun','The Empress','Wheel of Fortune','The World'];
-function moon(){cres.querySelectorAll('.cc').forEach(e=>e.remove());const W=cres.clientWidth||900,k=Math.min(1,Math.max(.5,W/820)),cw=Math.round(82*k),ch=Math.round(cw*1.76),R=Math.round(280*k),P=R+26,sp=76;
+function moon(){cres.querySelectorAll('.cc').forEach(e=>e.remove());const W=cres.clientWidth||900,k=Math.min(1,Math.max(.5,W/900)),cw=Math.round(96*k),ch=Math.round(cw*1.76),R=Math.round(330*k),P=R+26,sp=76;
   CR.forEach((n,i)=>{const e=document.createElement('div'),a=-sp+2*sp*i/(CR.length-1);e.className='cc';e.style.cssText=`top:${P}px;width:${cw}px;height:${ch}px;margin-left:${-cw/2}px;--a:${a}deg;--R:${R}px`;e.innerHTML=`<img src="${src(n)}" alt="${n} tarot card" loading="lazy">`;cres.append(e)});
   $('#nm').style.top=(P+26)+'px';cres.style.height=(P+(W<600?190:230))+'px'}
 let t;const all=()=>{layout();moon()};all();addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(all,200)});
